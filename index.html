@@ -5,131 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080a0f">
 <meta name="description" content="Личные голосовые звонки и сообщения напрямую между устройствами.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://*.peerjs.com wss://*.peerjs.com https://*.turn.peerjs.com wss://*.turn.peerjs.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <title>Наш звонок</title>
-<style>
-:root{color-scheme:dark;--bg:#090d14;--panel:#111925;--panel2:#172232;--line:#263448;--text:#f2f6fc;--muted:#91a0b5;--accent:#78e0c1;--accent2:#3fc7a0;--danger:#ff647c;--blue:#8eb8ff}
-*{box-sizing:border-box}
-html{min-height:100%;background:var(--bg)}
-body{margin:0;min-height:100vh;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);background:radial-gradient(ellipse at 50% -15%,#1b3444 0,transparent 48%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-button,input{font:inherit}
-button{border:0;cursor:pointer;touch-action:manipulation}
-button:disabled{opacity:.42;cursor:not-allowed}
-[hidden]{display:none!important}
-.app{width:min(100%,480px);margin:0 auto;padding:24px 0 34px}
-.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
-.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.4px;font-size:19px}
-.brand-mark{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#8af0cf,#3dbb9a);color:#082019;font-size:20px;box-shadow:0 7px 25px #3fc7a033}
-.version{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:5px 9px;border-radius:99px}
-.hero{margin:24px 2px 22px}
-.eyebrow{font-size:11px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--accent);margin-bottom:9px}
-h1{font-size:clamp(29px,8vw,37px);line-height:1.1;letter-spacing:-1.3px;margin:0 0 10px}
-.subtitle{margin:0;color:var(--muted);font-size:14px;max-width:350px}
-.status{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:#101925b8;border-radius:13px;padding:11px 13px;color:#c4d0df;font-size:13px;margin:18px 0}
-.status-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#e8b66d;box-shadow:0 0 0 4px #e8b66d1c}
-.status.ready .status-dot{background:var(--accent2);box-shadow:0 0 0 4px #3fc7a01c}
-.card{background:linear-gradient(155deg,#172231,#101722);border:1px solid var(--line);border-radius:21px;padding:19px;margin:13px 0;box-shadow:0 15px 40px #00000020}
-.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
-.card-title{font-size:14px;font-weight:700}
-.card-kicker{font-size:11px;color:var(--muted)}
-.my-code{font-size:24px;letter-spacing:2px;font-weight:800;text-align:center;padding:11px 4px 16px;word-break:break-word;cursor:pointer;border-radius:12px;transition:background .15s}.my-code:active{background:#263b49}.code-copy-hint{font-size:11px;color:var(--muted);text-align:center;margin:-9px 0 12px}.mic-status{display:flex;align-items:center;justify-content:center;gap:8px;grid-column:1/-1;padding:10px 12px;border:1px solid #6b3b48;background:#2c1c25;border-radius:12px;color:#ffb1bd;font-size:13px;font-weight:700}.mic-status.on{border-color:#286b57;background:#153329;color:#91f0d1}.mic-status-dot{width:8px;height:8px;border-radius:50%;background:#ff7188}.mic-status.on .mic-status-dot{background:#6be0b8}.mic-toggle{grid-column:1/-1;min-height:56px;font-size:15px;font-weight:800;border:1px solid #3a526a;box-shadow:0 7px 20px #0003}.mic-toggle.off{background:linear-gradient(135deg,#25384b,#1a2939);color:#eaf4ff}.mic-toggle.on{background:linear-gradient(135deg,#8af0cf,#43c39e);color:#06251b;border-color:#43c39e}
-.btn{width:100%;min-height:50px;border-radius:14px;padding:13px 16px;font-weight:700;transition:transform .12s,filter .12s}
-.btn:active{transform:scale(.985)}
-.btn-primary{background:linear-gradient(135deg,#8af0cf,#43c39e);color:#06251b;box-shadow:0 8px 22px #3fc7a026}
-.btn-secondary{background:#202d3d;color:#e7eff9;border:1px solid #304156}
-.btn-danger{background:#3a202b;color:#ff9aaa;border:1px solid #633342}
-.btn-small{width:auto;min-height:38px;padding:8px 12px;border-radius:11px;font-size:12px}
-.field-label{display:block;color:var(--muted);font-size:12px;margin:4px 0 8px}
-.input{width:100%;height:52px;padding:0 15px;border-radius:13px;border:1px solid #304156;background:#0b121c;color:var(--text);outline:none;text-align:center;letter-spacing:1.5px}
-.input:focus{border-color:var(--accent2);box-shadow:0 0 0 3px #3fc7a01c}
-.actions{display:grid;gap:10px;margin-top:12px}
-.hint{font-size:12px;color:var(--muted);text-align:center;margin:10px 0 0}
-.center{text-align:center}
-.big-code{font-size:25px;font-weight:800;letter-spacing:2px;word-break:break-word;margin:12px 0}
-.call-symbol{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;margin:5px auto 15px;background:#3fc7a01b;color:var(--accent);font-size:31px;border:1px solid #3fc7a044}
-.timer{font-size:30px;font-weight:750;letter-spacing:2px;text-align:center;font-variant-numeric:tabular-nums}
-.call-state{text-align:center;color:var(--muted);font-size:13px;margin-top:4px}
-.safety{margin-top:16px;padding:13px;border-radius:14px;background:#0b121c;border:1px solid #263448;text-align:center}
-.safety-code{font-weight:800;letter-spacing:2px;font-size:17px;margin:6px 0}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.controls .btn-danger{grid-column:1/-1}
-.chat-card{padding:0;overflow:hidden}
-.chat-head{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
-.chat-title{font-size:14px;font-weight:750}
-.chat-state{font-size:11px;color:var(--muted)}
-.chat-log{height:245px;overflow-y:auto;padding:14px;background:#0c131d;display:flex;flex-direction:column;gap:9px;overscroll-behavior:contain}
-.empty-chat{margin:auto;text-align:center;color:#718197;font-size:12px;max-width:230px}
-.message{max-width:85%;align-self:flex-start;background:#1a2939;border:1px solid #2a3b50;padding:9px 11px;border-radius:14px 14px 14px 4px;overflow-wrap:anywhere}
-.message.mine{align-self:flex-end;background:#17372f;border-color:#285849;border-radius:14px 14px 4px 14px}
-.message-text{white-space:pre-wrap;font-size:13px}
-.message-time{font-size:10px;color:#91a0b5;text-align:right;margin-top:4px}
-.chat-compose{display:flex;gap:8px;padding:12px;background:#111925}
-.chat-input{min-width:0;flex:1;height:44px;text-align:left;letter-spacing:0;padding:0 12px;font-size:14px}
-.send-btn{width:48px;height:44px;border-radius:12px;background:var(--accent);color:#08251c;font-size:18px;font-weight:800}
-.chat-note{padding:0 14px 12px;background:#111925;color:#78889e;font-size:10px}
-.footer{color:#617187;font-size:11px;text-align:center;margin:22px 10px 0}
-@media(min-height:800px){.app{padding-top:35px}}
-
-/* Private channel visual refresh */
-:root{--bg:#080a0f;--panel:#10141d;--panel2:#171d29;--line:#252d3b;--text:#f4f6fb;--muted:#8993a5;--accent:#b9a2ff;--accent2:#8b6cff;--danger:#ff647c}
-html,body{background:#080a0f}
-body{background:radial-gradient(ellipse at 50% -18%,#25203c 0,transparent 46%),radial-gradient(ellipse at 100% 80%,#101b25 0,transparent 38%),#080a0f}
-.app{width:min(100%,520px);padding-top:22px}
-.brand-mark{border-radius:12px;background:linear-gradient(145deg,#d2c4ff,#8667ee);color:#171023;box-shadow:0 8px 28px #8b6cff30}
-.version{letter-spacing:1px}
-.eyebrow{color:#b9a2ff}
-.status{background:#11151f;border-color:#292d3a}
-.status.ready .status-dot{background:#a6e6c6;box-shadow:0 0 0 4px #a6e6c622}
-.card{background:linear-gradient(155deg,#171c28,#10141d);border-color:#292f3d;box-shadow:0 18px 48px #0005}
-.card-kicker,.hint{color:#929bad}
-.my-code{letter-spacing:2.5px;color:#e3dcff}
-.btn-primary{background:linear-gradient(135deg,#d0c2ff,#9679ff);color:#171023;box-shadow:0 9px 26px #8b6cff28}
-.btn-secondary{background:#202635;border-color:#333b4d;color:#eef0f7}
-.input{background:#0b0e15;border-color:#303647}
-.input:focus{border-color:#a78cff;box-shadow:0 0 0 3px #a78cff20}
-.btn-danger{background:#351e2a;border-color:#633344;color:#ff9aaa}
-.mic-status{background:#2b1c25;border-color:#633344;color:#ffb1bd}
-.mic-status.on{background:#172a27;border-color:#315c50;color:#a6e6c6}
-.mic-toggle.off{background:linear-gradient(135deg,#30394b,#202838);border-color:#414b61;color:#f1f3fa}
-.mic-toggle.on{background:linear-gradient(135deg,#d0c2ff,#9679ff);color:#171023;border-color:#9679ff}
-.live-screen{padding-bottom:8px}
-.live-topline{display:flex;justify-content:space-between;align-items:center;margin:15px 3px 4px;color:#9da6b6;font-size:10px;letter-spacing:1.5px;font-weight:800}
-.live-lock{display:flex;align-items:center;gap:8px;color:#c7b9ff}
-.lock-dot,.encryption-dot{width:7px;height:7px;border-radius:50%;background:#a6e6c6;box-shadow:0 0 0 4px #a6e6c61c}
-.live-peer{max-width:54%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.live-main{min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 12px 20px}
-.live-orbit{width:142px;height:142px;border-radius:50%;display:grid;place-items:center;border:1px solid #9a80ff44;box-shadow:0 0 0 12px #9a80ff0b,0 0 0 26px #9a80ff07;margin-bottom:26px;position:relative}
-.live-avatar{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#3b315a,#171523 68%);border:1px solid #a48aff55;color:#d4c8ff;font-size:42px;font-weight:300;box-shadow:inset 0 0 30px #a48aff16,0 10px 38px #0008}
-.live-caption{font-size:10px;letter-spacing:2px;color:#929bad;font-weight:800;margin-bottom:8px}
-.timer{font-size:42px;letter-spacing:3px;color:#f5f2ff;font-weight:650}
-.call-state{font-size:13px;color:#aab1c0;margin-top:3px}
-.live-encryption{display:flex;align-items:center;gap:8px;font-size:11px;color:#a8b4c2;margin-top:17px;padding:8px 12px;border:1px solid #2a3540;border-radius:30px;background:#111720}
-.live-encryption.waiting .encryption-dot{background:#e8b66d;box-shadow:0 0 0 4px #e8b66d20}
-.live-panel{padding:18px;border:1px solid #292f3d;border-radius:24px;background:linear-gradient(155deg,#171c28,#10141d);box-shadow:0 18px 48px #0005}
-.live-panel .controls{margin:0}
-.live-panel .mic-toggle{margin-top:11px}
-.live-panel .hangup{margin-top:10px;min-height:48px}
-.hangup span{font-size:20px;vertical-align:-1px;margin-right:6px}
-.chat-reveal{width:100%;display:flex;align-items:center;gap:12px;text-align:left;margin-top:15px;padding:13px 14px;border:1px solid #303747;border-radius:15px;background:#111722;color:#eef0f7}
-.chat-reveal-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#29233c;color:#cbbcff;font-size:17px}
-.chat-reveal strong,.chat-reveal small{display:block}
-.chat-reveal strong{font-size:13px}
-.chat-reveal small{font-size:11px;color:#8993a5;margin-top:2px}
-.chat-chevron{margin-left:auto;font-size:21px;color:#b9a2ff;transition:transform .2s}
-.chat-reveal.open .chat-chevron{transform:rotate(180deg)}
-.chat-card{margin-top:12px}
-.chat-head{background:#141a25}
-.chat-log{background:#0b0f17}
-.message{background:#1b2230;border-color:#303a4d}
-.message.mine{background:#28213e;border-color:#514274}
-.chat-compose{background:#141a25}
-.send-btn{background:#b9a2ff;color:#171023}
-.chat-note{background:#141a25;color:#7f8a9e;line-height:1.5}
-.live-footnote{text-align:center;color:#697487;font-size:10px;margin:15px 12px 0}
-.safety-compact{margin-top:12px}
-@media(max-width:380px){.live-main{min-height:285px}.live-orbit{width:126px;height:126px}.live-avatar{width:92px;height:92px}.timer{font-size:38px}}
-
-</style>
+<link rel="stylesheet" href="./app.css">
 </head>
 <body>
 <main class="app">
@@ -151,7 +32,26 @@ body{background:radial-gradient(ellipse at 50% -18%,#25203c 0,transparent 46%),r
       <div class="my-code" id="myCode" role="button" tabindex="0" title="Нажми, чтобы скопировать">…</div>
       <div class="code-copy-hint" id="codeCopyHint">Нажми на код, чтобы скопировать</div>
       <button class="btn btn-secondary" id="shareBtn">Поделиться ссылкой</button>
+      <button class="btn btn-secondary" id="qrBtn" type="button">Показать QR-код</button>
+      <div id="qrPanel" class="qr-panel" hidden>
+        <canvas id="qrCanvas" width="260" height="260" aria-label="QR-код приглашения"></canvas>
+        <p class="hint" id="inviteUrl"></p>
+        <button class="btn btn-small btn-secondary" id="copyInviteBtn" type="button">Скопировать защищённую ссылку</button>
+      </div>
       <p class="hint">Отправь ссылку человеку, которому хочешь позвонить.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><span class="card-title">Контакты</span><span class="card-kicker">ХРАНЯТСЯ НА ЭТОМ УСТРОЙСТВЕ</span></div>
+      <form id="contactForm" class="contact-form">
+        <label class="field-label" for="contactName">Имя</label>
+        <input class="input contact-input" id="contactName" maxlength="60" placeholder="Например, Анна" autocomplete="name">
+        <label class="field-label" for="contactCode">Личный код или приглашение</label>
+        <input class="input contact-input" id="contactCode" placeholder="xxxx-xxxx-xxxx" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="btn btn-secondary" type="submit">Сохранить контакт</button>
+        <p class="hint" id="contactHint" role="status"></p>
+      </form>
+      <div id="contactList" class="contact-list"></div>
     </section>
 
     <section class="card">
@@ -161,12 +61,21 @@ body{background:radial-gradient(ellipse at 50% -18%,#25203c 0,transparent 46%),r
       <div class="actions"><button class="btn btn-primary" id="callBtn" disabled>Позвонить</button></div>
       <p class="hint">Оба участника должны открыть приложение и оставаться онлайн.</p>
     </section>
+
+    <section class="card">
+      <div class="card-head"><span class="card-title">Уведомления</span><span class="card-kicker">НУЖЕН PUSH-СЕРВЕР</span></div>
+      <p class="hint">Локальные уведомления работают, пока приложение открыто. Для звонков при закрытом приложении сервер должен отправлять push.</p>
+      <button class="btn btn-secondary" id="pushBtn" type="button">Включить push-уведомления</button>
+      <p class="hint" id="pushStatus" role="status"></p>
+    </section>
   </div>
 
   <section id="incoming" hidden>
-    <div class="hero center"><div class="eyebrow">Входящий вызов</div><h1>Тебе звонят</h1><p class="subtitle" style="margin:auto">Собеседник ждёт ответа</p></div>
-    <div class="card center"><div class="call-symbol">☎</div><div class="card-kicker">ЛИЧНЫЙ КОД</div><div class="big-code" id="callerCode"></div>
-      <div class="actions"><button class="btn btn-primary" id="answerBtn">Ответить</button><button class="btn btn-danger" id="declineBtn">Отклонить</button></div>
+    <div class="hero center"><div class="eyebrow">Входящий вызов</div><h1>Тебе звонят</h1><p class="subtitle center-subtitle">Собеседник ждёт ответа</p></div>
+    <div class="card center"><div class="call-symbol">☎</div><div class="card-kicker">СОБЕСЕДНИК</div><div class="big-code" id="callerCode"></div>
+      <div id="callerIdentity" class="identity-status" role="status">Проверяем ключ собеседника…</div>
+      <div class="identity-fingerprint" id="callerFingerprint"></div>
+      <div class="actions"><button class="btn btn-primary" id="answerBtn" disabled>Ответить</button><button class="btn btn-danger" id="declineBtn">Отклонить</button></div>
     </div>
   </section>
 
@@ -181,6 +90,9 @@ body{background:radial-gradient(ellipse at 50% -18%,#25203c 0,transparent 46%),r
       <div class="timer" id="timer">00:00</div>
       <div class="call-state" id="callState">Устанавливаем соединение…</div>
       <div class="live-encryption" id="encryptionState"><span class="encryption-dot"></span> Ожидаем защищённый канал</div>
+      <div class="identity-status" id="peerIdentity" role="status"></div>
+      <div class="identity-fingerprint" id="peerFingerprint"></div>
+      <button class="btn btn-small btn-secondary" id="trustPeerBtn" type="button" hidden>Сохранить проверенный ключ</button>
     </div>
     <div class="live-panel">
       <div class="mic-status" id="micStatus" role="status" aria-live="polite"><span class="mic-status-dot"></span><span id="micStatusText">Микрофон выключен</span></div>
@@ -188,7 +100,7 @@ body{background:radial-gradient(ellipse at 50% -18%,#25203c 0,transparent 46%),r
       <button class="btn btn-secondary" id="soundBtn" hidden>Включить звук</button>
       <button class="btn btn-danger hangup" id="hangBtn"><span aria-hidden="true">×</span> Завершить звонок</button>
       <button class="chat-reveal" id="chatToggle" type="button" hidden>
-        <span class="chat-reveal-icon">☰</span>
+        <span class="chat-reveal-icon">☰<span class="chat-unread" id="chatUnread" hidden></span></span>
         <span><strong>Открыть чат</strong><small>Сообщения в этом разговоре</small></span>
         <span class="chat-chevron" id="chatChevron">⌄</span>
       </button>
@@ -202,7 +114,7 @@ body{background:radial-gradient(ellipse at 50% -18%,#25203c 0,transparent 46%),r
       </form>
       <div class="chat-note">Сообщения передаются напрямую между устройствами и не сохраняются приложением.</div>
     </section>
-    <div class="live-footnote">Аудио и чат используют WebRTC. Код сверки можно открыть после соединения.</div>
+    <div class="live-footnote">Код сверки ниже относится только к аудио. Личность собеседника и чат проверяются отдельно по ключу.</div>
     <div class="safety safety-compact" id="safetyPanel" hidden><div class="card-kicker">КОД СВЕРКИ СОЕДИНЕНИЯ</div><div class="safety-code" id="safety">Ожидание…</div><div class="hint">Сверьте цифры голосом. Они должны совпадать у обоих.</div></div>
   </section>
 
@@ -210,594 +122,9 @@ body{background:radial-gradient(ellipse at 50% -18%,#25203c 0,transparent 46%),r
   <footer class="footer">Наш звонок · Личная связь без лишнего</footer>
 </main>
 
-<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
-<script>
-'use strict';
-const $ = id => document.getElementById(id);
-const setStatus = (message, ready = false) => {
-  $('status').textContent = message;
-  $('statusBox').classList.toggle('ready', ready);
-};
-const load = key => { try { return localStorage.getItem(key); } catch { return null; } };
-const save = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
-function showScreen(name) {
-  for (const id of ['home', 'incoming', 'talk']) $(id).hidden = id !== name;
-}
-function makeCode() {
-  const alphabet = 'abcdefghijkmnpqrstuvwxyz23456789';
-  const bytes = crypto.getRandomValues(new Uint8Array(12));
-  return Array.from(bytes, b => alphabet[b % alphabet.length]).join('').match(/.{4}/g).join('-');
-}
-function cleanCode(value) {
-  const text = String(value || '').trim();
-  const hashPart = text.includes('#') ? text.slice(text.lastIndexOf('#') + 1) : text;
-  return hashPart.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12).match(/.{1,4}/g)?.join('-') || '';
-}
-
-const myId = load('myId') || makeCode();
-save('myId', myId);
-$('myCode').textContent = myId;
-$('friendInput').value = cleanCode(location.hash.slice(1) || load('friendId') || '');
-let peer = null;
-let session = null;
-let reconnectTimer = null;
-const pendingConnections = new Map();
-
-// Ненавязчивые сигналы создаются через Web Audio API, без внешних аудиофайлов.
-let toneContext = null;
-let toneTimer = null;
-function playToneBurst(kind) {
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) return;
-  try {
-    toneContext ||= new AudioCtx();
-    if (toneContext.state === 'suspended') toneContext.resume().catch(() => {});
-    const ctx = toneContext;
-    const now = ctx.currentTime;
-    const notes = kind === 'incoming' ? [660, 880] : [440, 480];
-    const duration = kind === 'incoming' ? 0.22 : 1.35;
-    notes.forEach((frequency, index) => {
-      const start = now + (kind === 'incoming' ? index * 0.28 : 0);
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = frequency;
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(kind === 'incoming' ? 0.045 : 0.025, start + 0.025);
-      gain.gain.setValueAtTime(kind === 'incoming' ? 0.045 : 0.025, start + duration - 0.05);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(start); osc.stop(start + duration + 0.02);
-    });
-  } catch (error) { console.warn('Звуковой сигнал:', error); }
-}
-document.addEventListener('pointerdown', () => {
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) return;
-  try { toneContext ||= new AudioCtx(); if (toneContext.state === 'suspended') toneContext.resume().catch(() => {}); } catch {}
-}, {once:true});
-function startTone(kind) {
-  stopTone();
-  playToneBurst(kind);
-  toneTimer = setInterval(() => playToneBurst(kind), kind === 'incoming' ? 3200 : 4000);
-}
-function stopTone() {
-  if (toneTimer) clearInterval(toneTimer);
-  toneTimer = null;
-}
-function updateMicUI(enabled) {
-  $('micStatusText').textContent = enabled ? 'Микрофон включён' : 'Микрофон выключен';
-  $('micStatus').classList.toggle('on', enabled);
-  $('muteBtn').classList.toggle('on', enabled);
-  $('muteBtn').classList.toggle('off', !enabled);
-  $('muteBtn').textContent = enabled ? 'Выключить микрофон' : 'Включить микрофон';
-  $('muteBtn').setAttribute('aria-pressed', String(enabled));
-}
-async function copyPersonalCode() {
-  try {
-    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(myId);
-    else {
-      const field = document.createElement('textarea');
-      field.value = myId; field.style.position = 'fixed'; field.style.opacity = '0';
-      document.body.append(field); field.select();
-      const ok = document.execCommand('copy'); field.remove();
-      if (!ok) throw new Error('copy failed');
-    }
-    $('codeCopyHint').textContent = 'Код скопирован';
-    setTimeout(() => { $('codeCopyHint').textContent = 'Нажми на код, чтобы скопировать'; }, 1800);
-  } catch {
-    $('codeCopyHint').textContent = 'Не удалось скопировать. Выдели код вручную.';
-  }
-}
-
-function connectServer() {
-  if (typeof Peer === 'undefined') {
-    setStatus('Не загрузилась библиотека звонков. Проверь интернет.');
-    return;
-  }
-  if (peer && !peer.destroyed) return;
-  peer = new Peer(myId, {
-    config: {
-      iceServers: [
-        { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
-        {
-          urls: [
-            'turn:eu-0.turn.peerjs.com:3478',
-            'turn:us-0.turn.peerjs.com:3478'
-          ],
-          username: 'peerjs',
-          credential: 'peerjsp'
-        }
-      ],
-      sdpSemantics: 'unified-plan'
-    },
-    debug: 2
-  });
-  const currentPeer = peer;
-
-  peer.on('open', () => {
-    if (peer !== currentPeer) return;
-    $('callBtn').disabled = false;
-    if (!session) setStatus('Готов к звонку', true);
-  });
-  peer.on('disconnected', () => {
-    if (peer !== currentPeer) return;
-    $('callBtn').disabled = true;
-    setStatus('Восстанавливаю связь с сервером…');
-    setTimeout(() => {
-      if (peer === currentPeer && !currentPeer.destroyed && currentPeer.disconnected) {
-        try { currentPeer.reconnect(); } catch {}
-      }
-    }, 1800);
-  });
-  peer.on('close', () => {
-    if (peer !== currentPeer) return;
-    peer = null;
-    $('callBtn').disabled = true;
-    setTimeout(connectServer, 2500);
-  });
-  peer.on('error', err => {
-    console.warn('PeerJS:', err.type, err.message);
-    if (err.type === 'peer-unavailable') {
-      if (session && !session.incoming) finish('Собеседник не в сети. Попроси его открыть приложение.');
-    } else if (err.type === 'unavailable-id') {
-      setStatus('Этот код уже используется в другой вкладке.');
-    } else if (!session) {
-      setStatus('Ошибка соединения: ' + err.type);
-    }
-  });
-
-  peer.on('connection', conn => {
-    pendingConnections.set(conn.peer, conn);
-    if (session && session.peerId === conn.peer) attachChannel(session, conn);
-  });
-  peer.on('call', call => {
-    const conn = pendingConnections.get(call.peer) || null;
-    if (session) {
-      if (conn && conn.open) conn.send({type:'bye', text:'Собеседник занят'});
-      call.close();
-      return;
-    }
-    const s = session = {incoming:true, peerId:call.peer, call, conn:null, messages:0, startedAt:0};
-    $('livePeer').textContent = call.peer;
-    watchCall(s, call);
-    if (conn) attachChannel(s, conn);
-    $('callerCode').textContent = call.peer;
-    setStatus('Входящий звонок');
-    showScreen('incoming');
-    startTone('incoming');
-    s.ringTimer = setTimeout(() => {
-      if (session === s) finish('Пропущенный звонок', 'Нет ответа');
-    }, 60000);
-  });
-}
-
-function getMic() {
-  if (!navigator.mediaDevices?.getUserMedia) {
-    return Promise.reject(new Error('Микрофон недоступен. Открой сайт по HTTPS.'));
-  }
-  return navigator.mediaDevices.getUserMedia({
-    audio: {echoCancellation:true, noiseSuppression:true, autoGainControl:true}
-  }).then(stream => {
-    // Безопасный режим: после получения разрешения микрофон остаётся выключенным.
-    stream.getAudioTracks().forEach(track => { track.enabled = false; });
-    return stream;
-  });
-}
-const stopMic = stream => stream?.getTracks().forEach(track => track.stop());
-const MIC_ERROR = 'Нет доступа к микрофону. Разреши его в настройках браузера.';
-
-async function startCall() {
-  if (session || !peer || !peer.open) return;
-  const friendId = cleanCode($('friendInput').value);
-  if (!friendId) return setStatus('Введи код собеседника.');
-  if (friendId.length !== 14) return setStatus('Проверь код. Он должен состоять из 12 символов.');
-  if (friendId === myId) return setStatus('Это твой код. Введи код другого человека.');
-  save('friendId', friendId);
-  const s = session = {incoming:false, peerId:friendId, conn:null, call:null, messages:0, startedAt:0};
-  $('livePeer').textContent = friendId;
-  openTalkScreen('Вызываю собеседника…');
-  try { s.mic = await getMic(); }
-  catch (error) { console.warn(error); if (session === s) finish(MIC_ERROR); return; }
-  if (session !== s) return stopMic(s.mic);
-  $('muteBtn').disabled = false;
-  updateMicUI(false);
-  if (!peer || !peer.open) return finish('Нет связи с сервером. Попробуй ещё раз.');
-  const conn = peer.connect(friendId, {serialization:'json', reliable:true});
-  attachChannel(s, conn);
-  const call = peer.call(friendId, s.mic);
-  if (!call) return finish('Не удалось создать звонок.');
-  watchCall(s, call);
-  startTone('outgoing');
-  watchNetwork(s);
-  s.ringTimer = setTimeout(() => {
-    if (session === s && !s.connected) finish('Нет ответа', 'Пропущенный звонок');
-  }, 45000);
-}
-
-function attachChannel(s, conn) {
-  if (!conn || s.conn === conn) return;
-  if (s.conn && s.conn.open) return;
-  s.conn = conn;
-  pendingConnections.delete(conn.peer);
-  conn.on('open', () => {
-    if (session !== s) return;
-    $('chatState').textContent = 'Канал готов';
-    $('sendBtn').disabled = !$('chatInput').value.trim();
-    if (s.queuedMessages?.length) {
-      for (const message of s.queuedMessages) sendChatPayload(s, message);
-      s.queuedMessages = [];
-    }
-  });
-  conn.on('data', data => {
-    if (session !== s || !data || typeof data !== 'object') return;
-    if (data.type === 'bye') {
-      finish(typeof data.text === 'string' ? data.text : 'Собеседник завершил разговор');
-    } else if (data.type === 'chat' && typeof data.text === 'string') {
-      addMessage(data.text, false, data.time);
-    }
-  });
-  conn.on('error', error => {
-    console.warn('Data channel:', error);
-    if (session === s) $('chatState').textContent = 'Чат временно недоступен';
-  });
-  conn.on('close', () => {
-    if (session === s) {
-      $('chatState').textContent = 'Чат отключён';
-      $('sendBtn').disabled = true;
-    }
-  });
-}
-
-async function answerCall() {
-  const s = session;
-  if (!s || !s.incoming || s.answered) return;
-  s.answered = true;
-  stopTone();
-  openTalkScreen('Подключаемся…');
-  try { s.mic = await getMic(); }
-  catch (error) { console.warn(error); if (session === s) finish(MIC_ERROR, 'Не удалось включить микрофон'); return; }
-  if (session !== s) return stopMic(s.mic);
-  $('muteBtn').disabled = false;
-  updateMicUI(false);
-  s.call.answer(s.mic);
-  watchNetwork(s);
-}
-
-function watchCall(s, call) {
-  s.call = call;
-  call.on('stream', stream => {
-    if (session !== s) return;
-    const audio = $('remoteAudio');
-    audio.srcObject = stream;
-    audio.play().catch(() => { $('soundBtn').hidden = false; });
-  });
-  call.on('close', () => { if (session === s) finish('Звонок завершён'); });
-  call.on('error', error => {
-    console.warn('Media call:', error);
-    if (session === s) finish('Ошибка голосового соединения.');
-  });
-}
-
-function watchNetwork(s) {
-  if (s.networkWatchStarted) return;
-  s.networkWatchStarted = true;
-  $('callState').textContent = 'Создаём голосовой канал…';
-  let attempts = 0;
-  s.pcPoll = setInterval(() => {
-    if (session !== s) return clearInterval(s.pcPoll);
-    const pc = s.call?.peerConnection;
-    if (pc) {
-      clearInterval(s.pcPoll);
-      s.pcPoll = null;
-      attachPeerConnectionWatch(s, pc);
-    } else if (++attempts >= 100) {
-      clearInterval(s.pcPoll);
-      s.pcPoll = null;
-      finish('Браузер не создал голосовой канал. Обнови страницу и попробуй снова.');
-    }
-  }, 100);
-}
-
-function attachPeerConnectionWatch(s, pc) {
-  if (s.pc === pc) return;
-  s.pc = pc;
-
-  const update = async () => {
-    if (session !== s) return;
-    const state = pc.connectionState;
-    const ice = pc.iceConnectionState;
-    console.info('[WebRTC]', {
-      connectionState: state,
-      iceConnectionState: ice,
-      iceGatheringState: pc.iceGatheringState,
-      signalingState: pc.signalingState
-    });
-
-    if (state === 'connected' || ice === 'connected' || ice === 'completed') {
-      if (!s.connected) {
-        s.connected = true;
-        s.startedAt = Date.now();
-        stopTone();
-        clearTimeout(s.ringTimer);
-        clearTimeout(s.iceTimer);
-        $('callState').textContent = 'Соединение установлено';
-        $('encryptionState').innerHTML = '<span class="encryption-dot"></span> Канал установлен · WebRTC';
-        $('encryptionState').classList.remove('waiting');
-        $('safetyPanel').hidden = false;
-        $('chatToggle').hidden = false;
-        startClock(s);
-        try {
-          const code = await safetyCode(pc);
-          if (session === s) $('safety').textContent = code;
-        } catch (error) {
-          console.warn('Safety code:', error);
-          if (session === s) $('safety').textContent = 'Код пока недоступен';
-        }
-      }
-      return;
-    }
-
-    if (state === 'connecting' || ice === 'checking') {
-      $('callState').textContent = 'Проверяем маршрут соединения…';
-      $('encryptionState').textContent = 'Проверка защищённого канала';
-      $('encryptionState').classList.add('waiting');
-      return;
-    }
-
-    if (state === 'disconnected' || ice === 'disconnected') {
-      $('callState').textContent = 'Связь прервалась. Пытаемся восстановить…';
-      clearTimeout(s.iceTimer);
-      s.iceTimer = setTimeout(() => {
-        if (session === s && pc.connectionState !== 'connected' &&
-            pc.iceConnectionState !== 'connected' && pc.iceConnectionState !== 'completed') {
-          finish('Связь не восстановилась. Проверь интернет у обоих участников.');
-        }
-      }, 15000);
-      return;
-    }
-
-    if (state === 'failed' || ice === 'failed') {
-      const stats = await getIceDiagnostics(pc);
-      console.warn('[WebRTC] ICE failed:', stats);
-      finish(stats.hasRelay
-        ? 'Не удалось установить соединение даже через резервный маршрут. Попробуйте ещё раз.'
-        : 'Сети не смогли установить прямой маршрут. Резервный TURN сейчас недоступен. Попробуйте другую сеть.');
-    }
-  };
-
-  pc.addEventListener('connectionstatechange', update);
-  pc.addEventListener('iceconnectionstatechange', update);
-  update();
-}
-
-async function getIceDiagnostics(pc) {
-  const result = {hasRelay:false, selectedPair:null};
-  try {
-    const report = await pc.getStats();
-    report.forEach(item => {
-      if (item.type === 'local-candidate' || item.type === 'remote-candidate') {
-        if (item.candidateType === 'relay') result.hasRelay = true;
-      }
-      if (item.type === 'candidate-pair' && item.state === 'succeeded' && item.nominated) {
-        result.selectedPair = {
-          localCandidateId: item.localCandidateId,
-          remoteCandidateId: item.remoteCandidateId,
-          currentRoundTripTime: item.currentRoundTripTime
-        };
-      }
-    });
-  } catch (error) {
-    console.warn('ICE diagnostics:', error);
-  }
-  return result;
-}
-async function safetyCode(pc) {
-  const local = pc.localDescription?.sdp || '';
-  const remote = pc.remoteDescription?.sdp || '';
-  const prints = sdp => [...new Set(
-    [...sdp.matchAll(/^a=fingerprint:(\S+) (\S+)/gim)].map(m => (m[1] + ' ' + m[2]).toLowerCase())
-  )].sort().join(',');
-  const both = [prints(local), prints(remote)].sort().join('|');
-  if (!both.replace('|','')) throw new Error('No DTLS fingerprint');
-  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(both)));
-  return Array.from({length:5}, (_,i) => {
-    const n = (hash[i*3] << 16) | (hash[i*3+1] << 8) | hash[i*3+2];
-    return String(n % 10000).padStart(4,'0');
-  }).join(' ');
-}
-
-function openTalkScreen(message) {
-  $('timer').textContent = '00:00';
-  $('safety').textContent = 'Ожидание…';
-  $('safetyPanel').hidden = true;
-  $('chatToggle').hidden = true;
-  $('chatCard').hidden = true;
-  $('chatToggle').classList.remove('open');
-  $('chatChevron').textContent = '⌄';
-  $('encryptionState').innerHTML = '<span class="encryption-dot"></span> Ожидаем защищённый канал';
-  $('encryptionState').classList.add('waiting');
-  updateMicUI(false);
-  $('muteBtn').disabled = true;
-  $('soundBtn').hidden = true;
-  $('chatLog').replaceChildren();
-  const empty = document.createElement('div');
-  empty.className = 'empty-chat';
-  empty.id = 'emptyChat';
-  empty.textContent = 'Сообщения появятся здесь. История не сохраняется.';
-  $('chatLog').append(empty);
-  $('chatState').textContent = 'Подключаем чат…';
-  $('sendBtn').disabled = true;
-  $('callState').textContent = message;
-  showScreen('talk');
-}
-function startClock(s) {
-  if (s.clock) return;
-  const started = s.startedAt || Date.now();
-  s.clock = setInterval(() => {
-    const seconds = Math.floor((Date.now() - started) / 1000);
-    $('timer').textContent = String(Math.floor(seconds/60)).padStart(2,'0') + ':' + String(seconds%60).padStart(2,'0');
-  }, 1000);
-}
-function addMessage(text, mine, timestamp) {
-  $('emptyChat')?.remove();
-  const item = document.createElement('div');
-  item.className = 'message' + (mine ? ' mine' : '');
-  const body = document.createElement('div');
-  body.className = 'message-text';
-  body.textContent = text;
-  const time = document.createElement('div');
-  time.className = 'message-time';
-  const date = new Date(Number(timestamp) || Date.now());
-  time.textContent = date.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-  item.append(body,time);
-  $('chatLog').append(item);
-  while ($('chatLog').children.length > 100) $('chatLog').firstElementChild.remove();
-  $('chatLog').scrollTop = $('chatLog').scrollHeight;
-}
-function sendChatPayload(s, message) {
-  if (s.conn?.open) {
-    try { s.conn.send({type:'chat', text:message.text, time:message.time}); return true; }
-    catch (error) { console.warn('Chat send:', error); }
-  }
-  return false;
-}
-function sendChat(event) {
-  event.preventDefault();
-  const s = session;
-  if (!s) return;
-  const text = $('chatInput').value.trim();
-  if (!text) return;
-  if (!s.conn?.open) {
-    $('chatState').textContent = 'Чат ещё не подключён';
-    return;
-  }
-  const message = {text, time:Date.now()};
-  if (sendChatPayload(s, message)) {
-    addMessage(text, true, message.time);
-    $('chatInput').value = '';
-  }
-}
-function sendBye(conn, text) {
-  if (!conn) return;
-  const send = () => {
-    try { conn.send({type:'bye', text}); } catch {}
-    setTimeout(() => { try { conn.close(); } catch {} }, 300);
-  };
-  if (conn.open) send();
-  else conn.on('open', send);
-}
-function finish(message, reason) {
-  const s = session;
-  if (!s) return;
-  session = null;
-  stopTone();
-  clearTimeout(s.ringTimer);
-  clearTimeout(s.iceTimer);
-  clearInterval(s.pcPoll);
-  clearInterval(s.clock);
-  if (reason) sendBye(s.conn, reason);
-  else if (s.conn) setTimeout(() => { try { s.conn.close(); } catch {} }, 250);
-  if (s.call) { try { s.call.close(); } catch {} }
-  stopMic(s.mic);
-  $('remoteAudio').srcObject = null;
-  $('sendBtn').disabled = true;
-  $('chatCard').hidden = true;
-  $('chatToggle').hidden = true;
-  $('chatInput').value = '';
-  showScreen('home');
-  setStatus(message, false);
-}
-
-$('callBtn').addEventListener('click', startCall);
-$('myCode').addEventListener('click', copyPersonalCode);
-$('myCode').addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); copyPersonalCode(); } });
-$('answerBtn').addEventListener('click', answerCall);
-$('declineBtn').addEventListener('click', () => finish('Звонок отклонён', 'Собеседник отклонил звонок'));
-$('hangBtn').addEventListener('click', () => finish('Звонок завершён', 'Собеседник завершил разговор'));
-$('soundBtn').addEventListener('click', () => {
-  $('remoteAudio').play().then(() => {$('soundBtn').hidden = true;}).catch(() => {});
-});
-$('muteBtn').addEventListener('click', () => {
-  const track = session?.mic?.getAudioTracks?.()[0];
-  if (!track) return;
-  track.enabled = !track.enabled;
-  updateMicUI(track.enabled);
-});
-$('chatForm').addEventListener('submit', sendChat);
-$('chatToggle').addEventListener('click', () => {
-  const open = $('chatCard').hidden;
-  $('chatCard').hidden = !open;
-  $('chatToggle').classList.toggle('open', open);
-  $('chatToggle').querySelector('strong').textContent = open ? 'Скрыть чат' : 'Открыть чат';
-  $('chatChevron').textContent = open ? '⌃' : '⌄';
-  if (open) setTimeout(() => $('chatInput').focus(), 80);
-});
-$('chatInput').addEventListener('input', () => {
-  $('sendBtn').disabled = !session || !session.conn?.open || !$('chatInput').value.trim();
-});
-$('shareBtn').addEventListener('click', async () => {
-  const link = location.origin + location.pathname + '#' + myId;
-  try {
-    if (navigator.share) await navigator.share({title:'Наш звонок', text:'Позвони мне', url:link});
-    else if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(link);
-      setStatus('Ссылка скопирована', true);
-    } else {
-      window.prompt('Скопируй ссылку:', link);
-    }
-  } catch (error) {
-    if (error.name !== 'AbortError') window.prompt('Скопируй ссылку:', link);
-  }
-});
-$('friendInput').addEventListener('input', () => {
-  const value = cleanCode($('friendInput').value);
-  if (value.length === 14) $('friendInput').value = value;
-});
-window.addEventListener('hashchange', () => {
-  $('friendInput').value = cleanCode(location.hash.slice(1));
-});
-window.addEventListener('online', () => {
-  if (!peer || peer.destroyed) connectServer();
-  else if (peer.disconnected) { try { peer.reconnect(); } catch {} }
-});
-window.addEventListener('offline', () => setStatus('Нет интернета. Проверь подключение.'));
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && peer?.disconnected) { try { peer.reconnect(); } catch {} }
-});
-window.addEventListener('beforeunload', () => {
-  if (session) {
-    stopMic(session.mic);
-    try { session.call?.close(); session.conn?.close(); } catch {}
-  }
-});
-
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(error => console.warn('PWA:', error));
-  });
-}
-connectServer();
-</script>
+<script defer src="./app-config.js"></script>
+<script defer src="./vendor/peerjs-1.5.5.min.js"></script>
+<script defer src="./vendor/qrcode-generator-1.4.4.js"></script>
+<script defer src="./app.js"></script>
 </body>
 </html>
