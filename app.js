@@ -86,6 +86,12 @@ function parseInvite(hash) {
 function contactFor(id) {
   return contacts.find(contact => contact.id === id) || null;
 }
+function hasTrustedKey(id) {
+  return !!contactFor(id)?.publicKey;
+}
+function canUseCallAudio(s) {
+  return !!s.voiceAllowed;
+}
 function contactName(id) {
   return contactFor(id)?.name || id;
 }
@@ -515,14 +521,18 @@ async function connectServer() {
       call.close();
       return;
     }
-    const s = session = {incoming:true, peerId:call.peer, call, conn:null, startedAt:0};
+    const s = session = {incoming:true, peerId:call.peer, call, conn:null, startedAt:0, voiceAllowed:false};
     $('livePeer').textContent = contactName(call.peer);
     watchCall(s, call);
     if (conn) attachChannel(s, conn);
     $('callerCode').textContent = contactName(call.peer);
-    $('callerIdentity').textContent = 'Проверяем ключ собеседника…';
+    const hasSavedKey = hasTrustedKey(call.peer);
+    $('callerIdentity').textContent = hasSavedKey
+      ? 'Проверяем сохранённый ключ. Можно ответить один раз без проверки.'
+      : 'Непроверенный контакт. Отвечайте, только если ожидаете этот звонок.';
     $('callerFingerprint').textContent = '';
-    $('answerBtn').disabled = true;
+    $('answerBtn').disabled = false;
+    $('answerBtn').textContent = hasSavedKey ? 'Ответить один раз' : 'Ответить без проверки';
     setStatus('Входящий звонок');
     showScreen('incoming');
     startTone('incoming');
@@ -555,7 +565,7 @@ async function startCall() {
   if (friendId.length !== 14) return setStatus('Проверь код. Он должен состоять из 12 символов.');
   if (friendId === myId) return setStatus('Это твой код. Введи код другого человека.');
   save('friendId', friendId);
-  const s = session = {incoming:false, peerId:friendId, conn:null, call:null, startedAt:0};
+  const s = session = {incoming:false, peerId:friendId, conn:null, call:null, startedAt:0, voiceAllowed:true};
   $('livePeer').textContent = contactName(friendId);
   sendPushCall(friendId).catch(error => {
     console.warn('Push call notification:', error);
@@ -699,6 +709,9 @@ async function updateIdentityUI(s) {
     $('callerIdentity').textContent = status;
     $('callerFingerprint').textContent = `Ключ: ${s.identity.fingerprint}`;
     $('answerBtn').disabled = false;
+    $('answerBtn').textContent = s.incoming && !s.answered
+      ? (s.identity.trusted ? 'Ответить' : 'Ответить один раз')
+      : 'Ответить';
   }
   $('peerIdentity').textContent = status;
   $('peerFingerprint').textContent = `Ключ: ${s.identity.fingerprint}`;
@@ -721,8 +734,12 @@ function rejectIdentity(s, error) {
 
 async function answerCall() {
   const s = session;
-  if (!s || !s.incoming || s.answered || !s.identity?.ready) return;
+  if (!s || !s.incoming || s.answered) return;
+  if (!s.identity?.ready || (hasTrustedKey(s.peerId) && !s.identity.trusted)) {
+    s.acceptedUnverified = true;
+  }
   s.answered = true;
+  s.voiceAllowed = true;
   clearTimeout(s.ringTimer);
   s.ringTimer = null;
   stopIncomingAlert(s);
@@ -742,7 +759,7 @@ function watchCall(s, call) {
   call.on('stream', stream => {
     if (session !== s) return;
     s.pendingRemoteStream = stream;
-    if (s.identity?.ready) attachRemoteStream(s, stream);
+    if (canUseCallAudio(s)) attachRemoteStream(s, stream);
   });
   call.on('close', () => { if (session === s) finish('Звонок завершён'); });
   call.on('error', error => {
@@ -751,7 +768,7 @@ function watchCall(s, call) {
   });
 }
 function attachRemoteStream(s, stream) {
-  if (session !== s || !s.identity?.ready) return;
+  if (session !== s || !canUseCallAudio(s)) return;
   s.pendingRemoteStream = null;
   const audio = $('remoteAudio');
   audio.srcObject = stream;
@@ -1009,6 +1026,7 @@ function finish(message, reason) {
   $('chatToggle').hidden = true;
   $('chatInput').value = '';
   $('answerBtn').disabled = true;
+  $('answerBtn').textContent = 'Ответить';
   $('trustPeerBtn').hidden = true;
   showScreen('home');
   if (peer?.open) setStatus('Готов к звонку', true);
