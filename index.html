@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Наш звонок</title>
+<style>
+  /* ===== ВНЕШНИЙ ВИД ===== */
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px 16px;
+    background: #101418; color: #eef2f5;
+    font: 17px/1.45 system-ui, sans-serif;
+  }
+  main { max-width: 420px; margin: 0 auto; }
+  h1 { font-size: 24px; text-align: center; }
+  input, button {
+    width: 100%; margin-top: 10px; padding: 15px;
+    border: 0; border-radius: 12px; font: inherit;
+  }
+  input { background: #222a32; color: #fff; text-align: center; }
+  button { background: #2f6fed; color: #fff; font-weight: 600; }
+  button:disabled { opacity: .45; }
+  button.green { background: #1f9d55; }
+  button.red { background: #d64545; }
+  button.gray { background: #3a454f; }
+  .card { background: #1a2027; border-radius: 16px; padding: 16px; margin-top: 16px; }
+  .code { font-size: 21px; font-weight: 700; text-align: center; word-break: break-word; }
+  .hint { color: #9aa8b5; font-size: 14px; text-align: center; }
+  #status { text-align: center; min-height: 26px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🔒 Наш звонок</h1>
+  <p id="status">Подключаюсь…</p>
+
+  <!-- ЭКРАН 1: главный -->
+  <section id="home">
+    <div class="card">
+      <div class="hint">Твой код</div>
+      <div class="code" id="myCode">…</div>
+      <button class="gray" id="shareBtn">Отправить другу ссылку на меня</button>
+    </div>
+    <div class="card">
+      <div class="hint">Код друга</div>
+      <input id="friendInput" placeholder="xxxx-xxxx-xxxx" autocomplete="off" autocapitalize="off">
+      <button class="green" id="callBtn" disabled>📞 Позвонить</button>
+    </div>
+  </section>
+
+  <!-- ЭКРАН 2: входящий звонок -->
+  <section id="incoming" hidden>
+    <div class="card">
+      <div class="hint">Тебе звонит</div>
+      <div class="code" id="callerCode"></div>
+      <button class="green" id="answerBtn">Ответить</button>
+      <button class="red" id="declineBtn">Отклонить</button>
+    </div>
+  </section>
+
+  <!-- ЭКРАН 3: разговор -->
+  <section id="talk" hidden>
+    <div class="card">
+      <div class="code" id="timer">00:00</div>
+      <div class="hint">Код безопасности. Прочитайте друг другу вслух:</div>
+      <div class="code" id="safety">ждём соединения…</div>
+      <div class="hint">Цифры совпали — никто не вклинился. Не совпали — кладите трубку.</div>
+    </div>
+    <button class="gray" id="soundBtn" hidden>🔊 Включить звук</button>
+    <button class="gray" id="muteBtn">🎙 Выключить микрофон</button>
+    <button class="red" id="hangBtn">Завершить</button>
+  </section>
+
+  <audio id="remoteAudio" autoplay playsinline></audio>
+</main>
+
+<!-- Библиотека PeerJS: помогает двум телефонам найти друг друга -->
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+
+<script>
+// ===== 1. ПОМОЩНИКИ =====
+const $ = id => document.getElementById(id);
+const setStatus = text => { $('status').textContent = text; };
+
+// Память телефона (в приватном режиме может не работать, поэтому try)
+const load = key => { try { return localStorage.getItem(key); } catch { return null; } };
+const save = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
+
+// Показать только один экран из трёх
+function showScreen(name) {
+  for (const id of ['home', 'incoming', 'talk']) $(id).hidden = id !== name;
+}
+
+// Случайный код вида abcd-efgh-ijkm (угадать практически нереально)
+function makeCode() {
+  const abc = 'abcdefghijkmnpqrstuvwxyz23456789'; // 32 символа
+  const bytes = crypto.getRandomValues(new Uint8Array(12));
+  const chars = Array.from(bytes, b => abc[b % 32]).join('');
+  return chars.match(/.{4}/g).join('-');
+}
+
+// Из вставленной ссылки или кода достаём только код
+const cleanCode = text => text.trim().split('#').pop().toLowerCase();
+
+
+// ===== 2. МОЙ КОД И КОД ДРУГА =====
+const myId = load('myId') || makeCode();
+save('myId', myId);
+$('myCode').textContent = myId;
+
+// Если открыли ссылку друга (…#код), подставляем его код
+$('friendInput').value = cleanCode(location.hash.slice(1) || load('friendId') || '');
+
+let peer = null;     // подключение к серверу знакомств
+let session = null;  // текущий звонок (null = не звоним)
+
+
+// ===== 3. СЕРВЕР ЗНАКОМСТВ =====
+function connectServer() {
+  if (typeof Peer === 'undefined') {
+    setStatus('Не загрузилась библиотека. Проверь интернет и обнови страницу.');
+    return;
+  }
+  peer = new Peer(myId);
+
+  peer.on('open', () => {
+    $('callBtn').disabled = false;
+    if (!session) setStatus('Готов к звонку');
+  });
+
+  // Связь с сервером пропала (идущий разговор при этом не рвётся)
+  peer.on('disconnected', () => {
+    $('callBtn').disabled = true;
+    setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 2000);
+  });
+
+  // Подключение полностью закрылось — создаём заново
+  peer.on('close', () => setTimeout(connectServer, 4000));
+
+  peer.on('error', err => {
+    console.log(err.type, err.message);
+    if (err.type === 'peer-unavailable') {
+      if (session && !session.incoming) finish('Друг не в сети. Пусть откроет приложение.');
+    } else if (err.type === 'unavailable-id') {
+      setStatus('Код занят. Закрой другие вкладки и подожди минуту.');
+    } else if (!session) {
+      setStatus('Проблема со связью: ' + err.type);
+    }
+  });
+
+  // Друг открывает служебный канал (по нему приходит «положил трубку»)
+  const channels = new Map();
+  peer.on('connection', conn => channels.set(conn.peer, conn));
+
+  // Входящий звонок
+  peer.on('call', call => {
+    const conn = channels.get(call.peer);
+    if (session) {          // мы уже разговариваем — отвечаем «занято»
+      sendBye(conn, 'Друг сейчас занят');
+      call.close();
+      return;
+    }
+    session = { incoming: true };
+    watchChannel(session, conn);
+    watchCall(session, call);
+    const s = session;  // не ответили за минуту — убираем звонок
+    s.ringTimer = setTimeout(() => { if (session === s) finish('Пропущенный звонок', 'Нет ответа'); }, 60000);
+    $('callerCode').textContent = call.peer;
+    setStatus('Входящий звонок');
+    showScreen('incoming');
+  });
+}
+
+
+// ===== 4. МИКРОФОН =====
+function getMic() {
+  return navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+  });
+}
+const stopMic = stream => stream && stream.getTracks().forEach(track => track.stop());
+const MIC_ERROR = 'Нет доступа к микрофону. Разреши его в настройках сайта.';
+
+
+// ===== 5. ПОЗВОНИТЬ =====
+async function startCall() {
+  if (session || !peer || !peer.open) return;
+
+  const friendId = cleanCode($('friendInput').value);
+  if (!friendId) return setStatus('Впиши код друга');
+  if (friendId === myId) return setStatus('Это твой код, нужен код друга');
+  save('friendId', friendId);
+
+  const s = session = { incoming: false };
+  openTalkScreen('Вызываю…');
+
+  try { s.mic = await getMic(); }
+  catch { if (session === s) finish(MIC_ERROR); return; }
+  if (session !== s) return stopMic(s.mic); // успели нажать «Завершить»
+  if (!peer.open) return finish('Нет связи с сервером, попробуй ещё раз');
+
+  watchChannel(s, peer.connect(friendId, { serialization: 'json' }));
+  watchCall(s, peer.call(friendId, s.mic));
+  watchNetwork(s);
+
+  s.ringTimer = setTimeout(() => finish('Нет ответа', 'Пропущенный звонок'), 45000);
+}
+
+
+// ===== 6. ОТВЕТИТЬ =====
+async function answerCall() {
+  const s = session;
+  if (!s || !s.incoming || s.answered) return;
+  s.answered = true;
+  openTalkScreen('Соединяю…');
+
+  try { s.mic = await getMic(); }
+  catch { if (session === s) finish(MIC_ERROR, 'У друга не включился микрофон'); return; }
+  if (session !== s) return stopMic(s.mic);
+
+  s.call.answer(s.mic);
+  watchNetwork(s);
+}
+
+
+// ===== 7. СЛЕДИМ ЗА ЗВОНКОМ =====
+function watchCall(s, call) {
+  s.call = call;
+  // Пришёл голос друга — включаем его
+  call.on('stream', stream => {
+    if (session !== s) return;
+    const audio = $('remoteAudio');
+    audio.srcObject = stream;
+    audio.play().catch(() => { $('soundBtn').hidden = false; });
+  });
+  call.on('close', () => { if (session === s) finish('Звонок завершён'); });
+  call.on('error', () => { if (session === s) finish('Ошибка звонка', 'Ошибка звонка у друга'); });
+}
+
+function watchChannel(s, conn) {
+  if (!conn) return;
+  s.conn = conn;
+  conn.on('data', msg => {
+    if (session === s && msg && msg.type === 'bye') finish(String(msg.reason));
+  });
+  conn.on('close', () => { if (session === s) finish('Звонок завершён'); });
+}
+
+function watchNetwork(s) {
+  const pc = s.call.peerConnection; // само WebRTC-соединение
+  pc.addEventListener('connectionstatechange', async () => {
+    if (session !== s) return;
+    if (pc.connectionState === 'connected') {
+      clearTimeout(s.ringTimer);
+      setStatus('Разговор идёт, шифрование включено');
+      if (!s.clock) startClock(s);
+      const code = await safetyCode(pc);
+      if (session === s) $('safety').textContent = code;
+    } else if (pc.connectionState === 'disconnected') {
+      setStatus('Связь прервалась, восстанавливаю…');
+    } else if (pc.connectionState === 'failed') {
+      finish('Не удалось соединиться. Попробуйте другую сеть (Wi-Fi или мобильную).', 'Не удалось соединиться');
+    }
+  });
+}
+
+
+// ===== 8. КОД БЕЗОПАСНОСТИ =====
+// У каждого телефона свой «отпечаток» ключа шифрования (fingerprint).
+// Складываем оба отпечатка и превращаем в 20 цифр. Если кто-то вклинился
+// посередине, отпечатки будут другими и цифры у вас не совпадут.
+async function safetyCode(pc) {
+  const prints = sdp => [...new Set(
+    [...sdp.matchAll(/^a=fingerprint:(\S+) (\S+)/gim)].map(m => (m[1] + ' ' + m[2]).toLowerCase())
+  )].sort().join(',');
+
+  const both = [prints(pc.localDescription.sdp), prints(pc.remoteDescription.sdp)].sort().join('|');
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(both)));
+
+  return Array.from({ length: 5 }, (_, i) => {
+    const n = (hash[i * 3] << 16) | (hash[i * 3 + 1] << 8) | hash[i * 3 + 2];
+    return String(n % 10000).padStart(4, '0');
+  }).join(' ');
+}
+
+
+// ===== 9. ЭКРАН РАЗГОВОРА И ЗАВЕРШЕНИЕ =====
+function openTalkScreen(text) {
+  $('timer').textContent = '00:00';
+  $('safety').textContent = 'ждём соединения…';
+  $('muteBtn').textContent = '🎙 Выключить микрофон';
+  $('soundBtn').hidden = true;
+  setStatus(text);
+  showScreen('talk');
+}
+
+function startClock(s) {
+  const start = Date.now();
+  s.clock = setInterval(() => {
+    const sec = Math.floor((Date.now() - start) / 1000);
+    $('timer').textContent =
+      String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+  }, 1000);
+}
+
+// Сообщить другу, почему звонок окончен
+function sendBye(conn, reason) {
+  if (!conn) return;
+  const send = () => { conn.send({ type: 'bye', reason }); setTimeout(() => conn.close(), 500); };
+  if (conn.open) send(); else conn.on('open', send);
+}
+
+// message — что показать себе, reason — что сообщить другу (если нужно)
+function finish(message, reason) {
+  const s = session;
+  if (!s) return;
+  session = null;
+  clearTimeout(s.ringTimer);
+  clearInterval(s.clock);
+  if (reason) sendBye(s.conn, reason);
+  else if (s.conn) setTimeout(() => s.conn.close(), 500);
+  if (s.call) s.call.close();
+  stopMic(s.mic);                  // выключаем микрофон
+  $('remoteAudio').srcObject = null;
+  showScreen('home');
+  setStatus(message);
+}
+
+
+// ===== 10. КНОПКИ =====
+$('callBtn').onclick = startCall;
+$('answerBtn').onclick = answerCall;
+$('declineBtn').onclick = () => finish('Звонок отклонён', 'Друг отклонил звонок');
+$('hangBtn').onclick = () => finish('Звонок завершён', 'Друг завершил звонок');
+$('soundBtn').onclick = () => { $('remoteAudio').play(); $('soundBtn').hidden = true; };
+
+$('muteBtn').onclick = () => {
+  if (!session || !session.mic) return;
+  const track = session.mic.getAudioTracks()[0];
+  track.enabled = !track.enabled;
+  $('muteBtn').textContent = track.enabled ? '🎙 Выключить микрофон' : '🔇 Включить микрофон';
+};
+
+$('shareBtn').onclick = async () => {
+  const link = location.origin + location.pathname + '#' + myId;
+  try {
+    if (navigator.share) await navigator.share({ title: 'Позвони мне', url: link });
+    else { await navigator.clipboard.writeText(link); setStatus('Ссылка скопирована'); }
+  } catch (e) {
+    if (e.name !== 'AbortError') prompt('Скопируй ссылку:', link);
+  }
+};
+
+// Если ссылку друга открыли в уже открытой вкладке
+window.addEventListener('hashchange', () => {
+  $('friendInput').value = cleanCode(location.hash.slice(1));
+});
+
+connectServer();
+</script>
+</body>
+</html>
