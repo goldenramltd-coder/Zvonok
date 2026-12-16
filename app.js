@@ -588,7 +588,7 @@ function attachChannel(s, conn) {
   const channelOpened = () => {
     if (session !== s) return;
     $('chatState').textContent = 'Канал готов';
-    $('sendBtn').disabled = !$('chatInput').value.trim();
+    $('sendBtn').disabled = !s.identity?.ready || !$('chatInput').value.trim();
     beginIdentityHandshake(s, conn).catch(error => rejectIdentity(s, error));
   };
   conn.on('open', channelOpened);
@@ -704,6 +704,8 @@ async function updateIdentityUI(s) {
   $('peerFingerprint').textContent = `Ключ: ${s.identity.fingerprint}`;
   $('trustPeerBtn').hidden = s.identity.trusted || !s.connected;
   if (s.connected) $('chatToggle').hidden = false;
+  $('sendBtn').disabled = !$('chatInput').value.trim();
+  if (s.identity.ready && s.pendingRemoteStream) attachRemoteStream(s, s.pendingRemoteStream);
 }
 function rejectIdentity(s, error) {
   if (session !== s) return;
@@ -739,15 +741,21 @@ function watchCall(s, call) {
   s.call = call;
   call.on('stream', stream => {
     if (session !== s) return;
-    const audio = $('remoteAudio');
-    audio.srcObject = stream;
-    audio.play().catch(() => { $('soundBtn').hidden = false; });
+    s.pendingRemoteStream = stream;
+    if (s.identity?.ready) attachRemoteStream(s, stream);
   });
   call.on('close', () => { if (session === s) finish('Звонок завершён'); });
   call.on('error', error => {
     console.warn('Media call:', error);
     if (session === s) finish('Ошибка голосового соединения.');
   });
+}
+function attachRemoteStream(s, stream) {
+  if (session !== s || !s.identity?.ready) return;
+  s.pendingRemoteStream = null;
+  const audio = $('remoteAudio');
+  audio.srcObject = stream;
+  audio.play().catch(() => { $('soundBtn').hidden = false; });
 }
 
 function watchNetwork(s) {
@@ -957,6 +965,10 @@ function sendChat(event) {
   if (!s) return;
   const text = $('chatInput').value.trim();
   if (!text) return;
+  if (!s.identity?.ready) {
+    $('chatState').textContent = 'Сначала дождись проверки ключа';
+    return;
+  }
   if (!s.conn?.open) {
     $('chatState').textContent = 'Чат ещё не подключён';
     return;
@@ -1032,7 +1044,8 @@ $('chatToggle').addEventListener('click', () => {
   if (open) setTimeout(() => $('chatInput').focus(), 80);
 });
 $('chatInput').addEventListener('input', () => {
-  $('sendBtn').disabled = !session || !session.conn?.open || !$('chatInput').value.trim();
+  $('sendBtn').disabled = !session || !session.identity?.ready ||
+    !session.conn?.open || !$('chatInput').value.trim();
 });
 $('contactForm').addEventListener('submit', event => {
   event.preventDefault();
